@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+const subject = await import(process.argv.includes('--reference') ? '../../_answers/a.mjs' : './exercise.mjs');
+const {encodeCell:e}=subject;
+test('always quotes and keeps comma inside cell',()=>assert.equal(e('Nova, Inc.'),'"Nova, Inc."'));
+test('internal quotes are doubled',()=>assert.equal(e('A "B"'),'"A '+ '""B""'+'"'));
+test('newline remains within quoted cell',()=>assert.equal(e('a\nb'),'"a\nb"'));
+test('formula markers after whitespace receive prefix',()=>{for(const x of ['=x',' +x','-12','@x'])assert.equal(e(x),'"'+"'"+x+'"');});
+test('ordinary text and existing apostrophe are preserved',()=>{assert.equal(e('hello'),'"hello"');assert.equal(e("'=x"),'"'+"'=x"+'"');});
+test('empty cell has explicit representation',()=>assert.equal(e(''),'""'));

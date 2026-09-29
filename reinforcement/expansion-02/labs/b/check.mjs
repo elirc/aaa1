@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+const subject = await import(process.argv.includes('--reference') ? '../../_answers/b.mjs' : './exercise.mjs');
+const {planImport:p}=subject;const r=(row,status)=>({row,status});
+test('selects pending in stable order with limit',()=>assert.deepEqual(p([r(4,'PENDING'),r(2,'PENDING'),r(1,'SUCCEEDED')],1).next,[2]));
+test('pending gap stops checkpoint despite later success',()=>assert.equal(p([r(1,'SUCCEEDED'),r(2,'PENDING'),r(3,'SUCCEEDED')],2).checkpoint,1));
+test('missing row also stops checkpoint',()=>assert.equal(p([r(1,'SUCCEEDED'),r(3,'SUCCEEDED')],2).checkpoint,1));
+test('failed rows are terminal and counts reconcile',()=>assert.deepEqual(p([r(1,'FAILED'),r(2,'SUCCEEDED')],2),{next:[],checkpoint:2,counts:{pending:0,succeeded:1,failed:1},completed:true}));
+test('empty and invalid limit are explicit',()=>{assert.equal(p([],1).completed,true);assert.throws(()=>p([],0),RangeError);});
+test('frozen input is not sorted in place',()=>{const x=Object.freeze([Object.freeze(r(2,'PENDING')),Object.freeze(r(1,'PENDING'))]);assert.deepEqual(p(x,2).next,[1,2]);assert.equal(x[0].row,2);});

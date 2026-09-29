@@ -1,0 +1,39 @@
+{
+  "project": "aaa1 CRM",
+  "assumption_status": "hypothetical teaching load, not measured",
+  "calculations": [
+    {
+      "label": "Progress-poll read exercise",
+      "kind": "readRps",
+      "args": {
+        "active": 500,
+        "readsPerMinute": 2
+      },
+      "expected": 16.666666666666668,
+      "unit": "requests/s"
+    },
+    {
+      "label": "Drain an 18000-row backlog under continuing arrivals",
+      "kind": "queueDrain",
+      "args": {
+        "backlog": 18000,
+        "arrivalsPerSecond": 100,
+        "workers": 8,
+        "secondsPerJob": 0.05
+      },
+      "expected": 300,
+      "unit": "seconds"
+    },
+    {
+      "label": "Seven-day logical row payload at sustained 100 rows/s",
+      "kind": "storageGB",
+      "args": {
+        "writesPerSecond": 100,
+        "bytesPerWrite": 500,
+        "days": 7
+      },
+      "expected": 30.24,
+      "unit": "decimal GB"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+const subject = await import(process.argv.includes('--reference') ? '../_answers/reference.mjs' : './exercise.mjs');
+const {previewImport:p}=subject;
+test('normalizes valid rows and preserves original data-row numbers',()=>assert.deepEqual(p([{firstName:' Maya ',email:' MAYA@example.test '}]).ready,[{row:1,firstName:'Maya',email:'maya@example.test'}]));
+test('duplicate detection is normalized within file and against existing data',()=>{const r=p([{firstName:'M',email:'m@x.test'},{firstName:'M2',email:' M@x.test '},{firstName:'L',email:'l@x.test'}],[' L@X.test ']);assert.deepEqual(r.rejected,[{row:2,reason:'duplicate'},{row:3,reason:'duplicate'}]);assert.deepEqual(r.counts,{total:3,ready:1,rejected:2});});
+test('invalid row does not claim email from later valid row',()=>{const r=p([{firstName:'',email:'l@x.test'},{firstName:'Lee',email:'l@x.test'}]);assert.deepEqual(r.ready,[{row:2,firstName:'Lee',email:'l@x.test'}]);assert.equal(r.rejected[0].reason,'name_required');});
+test('validation has stable precedence and rejects malformed email',()=>{const r=p([{firstName:1,email:'bad'},{firstName:'A',email:'bad'},{firstName:'B',email:[]}]);assert.deepEqual(r.rejected.map(x=>x.reason),['name_required','email_invalid','email_invalid']);});
+test('empty input has reconciling zero counts',()=>assert.deepEqual(p([]),{ready:[],rejected:[],counts:{total:0,ready:0,rejected:0}}));
+test('does not mutate frozen inputs',()=>{const row=Object.freeze({firstName:' A ',email:' A@x.test '});const r=p(Object.freeze([row]));assert.equal(r.ready[0].email,'a@x.test');assert.equal(row.firstName,' A ');});

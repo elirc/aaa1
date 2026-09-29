@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+const subject = await import(process.argv.includes('--reference') ? '../_interviewer/reference.mjs' : './exercise.mjs');
+const {dedupeLeads:f}=subject;const r=(row,email)=>({row,email});
+test('normalizes case and surrounding spaces for identity',()=>assert.deepEqual(f([r(1,'Ada@Example.com'),r(2,' ada@example.com ')]).duplicates,[{row:2,duplicateOf:1}]));
+test('different identities remain accepted',()=>assert.equal(f([r(1,'a@x'),r(2,'b@x')]).accepted.length,2));
+test('blank identities remain independent',()=>assert.equal(f([r(1,''),r(2,' ')]).accepted.length,2));
+test('first input occurrence wins rather than lowest row number',()=>assert.deepEqual(f([r(9,'a@x'),r(1,'a@x')]).duplicates,[{row:1,duplicateOf:9}]));
+test('all duplicates point to first occurrence',()=>assert.deepEqual(f([r(1,'a'),r(2,'a'),r(3,'a')]).duplicates,[{row:2,duplicateOf:1},{row:3,duplicateOf:1}]));
+test('empty input has two empty outputs',()=>assert.deepEqual(f([]),{accepted:[],duplicates:[]}));
+test('original references and raw email are preserved',()=>{const row=Object.freeze(r(1,' A@x '));const out=f(Object.freeze([row]));assert.equal(out.accepted[0],row);assert.equal(row.email,' A@x ');});
