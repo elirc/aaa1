@@ -1,4 +1,4 @@
-# Architecture reconstruction (with evidence)
+﻿# Architecture reconstruction (with evidence)
 
 `main` @ 0a99ba0. Every claim cites a path. Unverified claims are marked UNKNOWN.
 
@@ -11,28 +11,28 @@
 - **Clients:** the browser UI (demo credentials in `src/hooks/apiClient.ts`), and API tokens via `x-api-key` (`src/app/api/v1/*`).
 
 ## Layers (enforced by convention only)
-`route.ts` (parse + `withAuth(permission)`) → `services/*` (business rules, transactions) → `repositories/*` (Prisma queries, `tenantScope`)
-→ Prisma. Evidence: `src/app/api/leads/route.ts` → `src/services/leadService.ts` → `src/repositories/leadRepository.ts`.
+`route.ts` (parse + `withAuth(permission)`) â†’ `services/*` (business rules, transactions) â†’ `repositories/*` (Prisma queries, `tenantScope`)
+â†’ Prisma. Evidence: `src/app/api/leads/route.ts` â†’ `src/services/leadService.ts` â†’ `src/repositories/leadRepository.ts`.
 Repositories take an optional `db` argument so services can pass a transaction client (`LeadDb = Pick<typeof prisma, "lead">`).
 
 ## Three request flows
-1. **Create lead** `POST /api/leads`: `withAuth(request, "lead:create")` (`src/lib/middleware/withAuth.ts`) → `getSessionContext`
-   (`src/lib/auth/session.ts`: bearer token hashed → `AuthSession` → membership for `x-tenant-id`) → `assertPermission`
-   (`src/lib/auth/permissions.ts:147`) → `createLeadSchema.parse` → `leadService.createLead`: `resolveAssignableOwner` (owner
+1. **Create lead** `POST /api/leads`: `withAuth(request, "lead:create")` (`src/lib/middleware/withAuth.ts`) â†’ `getSessionContext`
+   (`src/lib/auth/session.ts`: bearer token hashed â†’ `AuthSession` â†’ membership for `x-tenant-id`) â†’ `assertPermission`
+   (`src/lib/auth/permissions.ts:147`) â†’ `createLeadSchema.parse` â†’ `leadService.createLead`: `resolveAssignableOwner` (owner
    connection), then one transaction: `leadRepository.createLead` + `writeAuditLog` + `emitDomainEvent` (the outbox row) +
-   `syncLeadSearchDocument` (`leadService.ts:72`) → `serializeLead` (field-level access, `src/lib/auth/fieldAccess.ts`).
-2. **CSV import** `POST /api/imports/leads` → `importService` parses CSV (`src/lib/import/csv.ts`), creates `ImportJob` + rows →
-   `enqueueImportJob` (no-op unless `CRM_INLINE_WORKER=true`) → worker `processPendingImportJobs` → `listQueuedImportJobs` (global FIFO)
-   → `claimImportJobForWorker` (QUEUED→RUNNING) → `buildWorkerAuthContext(tenantId, requestedById)` (`src/lib/jobs/workerContext.ts`)
-   → one `createLead` per row (each its own transaction + outbox event) → job status → `IMPORT_COMPLETED` event.
-3. **Outbox → webhook**: `processPendingDomainEvents` (`src/lib/jobs/outboxWorker.ts`) → claim (PENDING→RUNNING) → workflow rules →
-   `createWebhookDelivery` per active subscription → PUBLISHED. Then `processPendingWebhookDeliveries` → claim → signed `fetch` →
+   `syncLeadSearchDocument` (`leadService.ts:72`) â†’ `serializeLead` (field-level access, `src/lib/auth/fieldAccess.ts`).
+2. **CSV import** `POST /api/imports/leads` â†’ `importService` parses CSV (`src/lib/import/csv.ts`), creates `ImportJob` + rows â†’
+   `enqueueImportJob` (no-op unless `CRM_INLINE_WORKER=true`) â†’ worker `processPendingImportJobs` â†’ `listQueuedImportJobs` (global FIFO)
+   â†’ `claimImportJobForWorker` (QUEUEDâ†’RUNNING) â†’ `buildWorkerAuthContext(tenantId, requestedById)` (`src/lib/jobs/workerContext.ts`)
+   â†’ one `createLead` per row (each its own transaction + outbox event) â†’ job status â†’ `IMPORT_COMPLETED` event.
+3. **Outbox â†’ webhook**: `processPendingDomainEvents` (`src/lib/jobs/outboxWorker.ts`) â†’ claim (PENDINGâ†’RUNNING) â†’ workflow rules â†’
+   `createWebhookDelivery` per active subscription â†’ PUBLISHED. Then `processPendingWebhookDeliveries` â†’ claim â†’ signed `fetch` â†’
    succeeded, or failed with backoff (`nextRetryAt`, max 5 attempts).
 
 ## Data model essentials
 - Every tenant-owned table has `tenantId` (35 of them; the list is in `prisma/rls/010_tenant_policies.sql` on the base branch). `Tenant`/`User` are global.
 - Soft delete: `deletedAt` on leads/contacts/deals. Purged by `retentionService` except rows under a `RetentionHold`.
-- Visibility inside a tenant: `visibilityForRole` → `tenant | team | owned` (`permissions.ts:159`). `visibleOwnerIds` come from the team tree in `session.ts`.
+- Visibility inside a tenant: `visibilityForRole` â†’ `tenant | team | owned` (`permissions.ts:159`). `visibleOwnerIds` come from the team tree in `session.ts`.
 - Job tables with status machines: `ImportJob`/`ImportJobRow`, `ExportJob`, `DomainEvent`, `WebhookDelivery`, plus reminders on `Activity` (UNKNOWN: exact reminder state machine, see `src/lib/jobs/reminderWorker.ts`).
 
 ## Tenant isolation today

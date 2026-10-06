@@ -3,6 +3,13 @@
 Theme: **database-enforced tenant isolation** (Postgres RLS as defense in depth), tenant-aware background jobs, and
 noisy neighbours. The app is a multi-tenant CRM (Next.js 15 / React 19 / Prisma 6 / Postgres + a polling worker).
 
+> **Fresh-clone note (2026-10-06):** only `main` was pushed to GitHub. The
+> lab branch `training/base/rls-foundation` and the five
+> `training/incidents/00N-*` branches referenced below live in the original
+> workspace, not in this remote. The incident *writeups* and all `_answers/`
+> are included here; the runnable lab state is not. See the status block at
+> the top of `learn/README.md` for what still works from a clone as-is.
+
 ## Where things are
 | What | Where |
 |---|---|

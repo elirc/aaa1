@@ -1,4 +1,4 @@
-# Load-Bearing Files
+﻿# Load-Bearing Files
 
 ## `prisma/schema.prisma`
 - What it does: Defines tenant-owned CRM models, enums, indexes, and relations.

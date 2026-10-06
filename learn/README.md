@@ -1,5 +1,31 @@
 # Learn aaa1: study guide (B08 on-ramp)
 
+> **Using this pack from a fresh clone (status 2026-10-06).** This guide was
+> written inside the original Desktop workspace, and four of its references
+> do not travel with the GitHub repo:
+>
+> - **The RLS lab branch `training/base/rls-foundation` is not in this
+>   repo** — only `main` was pushed. Sessions 5-11 (lab bring-up, J3, the
+>   five incidents, M1) depend on that branch's `src/lib/db/tenantDb.ts`,
+>   `prisma/rls/*.sql` and `training/lab/rls/`; from a fresh clone, treat
+>   them as a design exercise (the incident writeups and answers are all
+>   here) or recreate the branch from `training/ladder/M1-force-rls.md`.
+> - `training/navigation/ROADMAP_CLAIMS.md` (session 3) and
+>   `learn/01-agentic-practice.md` (sessions 8-9) were never committed. For
+>   session 3, do the drill directly: take five claims from `docs/roadmap/`
+>   phase files and verdict each against the code with a `file:line`.
+> - Links of the form `../../../../opusorganize/apprenticeship/curriculum/…`
+>   point at a separate folder on the author's machine
+>   (`Desktop\opusorganize`), not at anything in this repo — same for
+>   `batch6report/projects/aaa1.md`.
+>
+> Everything else verifies against `main` today: the request path in
+> Prerequisite 1, `parseCsv` (`src/lib/import/csv.ts`), `combineWhere`
+> (`src/lib/filtering/filterCompiler.ts`), `ownerVisibilityScope`
+> (`src/lib/tenant/scope.ts`), the browser-bundle credential at
+> `src/hooks/apiClient.ts:12-15`, and all of `learn/00-onramp.md`'s
+> exercise targets. Sessions 1-4 and 12 work from a fresh clone as written.
+
 ## What this app is and why it's in the portfolio
 aaa1 is a multi-tenant sales CRM: Next.js 15 route handlers (`src/app/api/**/route.ts`) → services (`src/services/`) →
 Prisma repositories (`src/repositories/`) on Postgres, plus a polling background worker (`src/worker.ts`). Every table carries a
